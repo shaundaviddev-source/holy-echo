@@ -1,0 +1,657 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Holy Echo - A free digital library of Christian books, biblical resources and documents.">
+  <title>Holy Echo | Books & Biblical Resources</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #101923;
+      --navy-light: #192633;
+      --gold: #d6b477;
+      --cream: #f5f1e8;
+      --muted: #aab3bd;
+      --white: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--navy);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.6;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .container {
+      width: min(1120px, 90%);
+      margin: auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(16, 25, 35, 0.95);
+      border-bottom: 1px solid rgba(214,180,119,0.2);
+      backdrop-filter: blur(12px);
+    }
+
+    nav {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold);
+    }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      color: white;
+      border: 0;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    .hero {
+      min-height: 590px;
+      display: flex;
+      align-items: center;
+      text-align: center;
+      background:
+        linear-gradient(rgba(10,18,27,0.80), rgba(10,18,27,0.94)),
+        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1800&q=85') center/cover;
+    }
+
+    .hero-content {
+      max-width: 780px;
+      margin: auto;
+      padding: 90px 0;
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      letter-spacing: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Playfair Display', serif;
+      line-height: 1.2;
+    }
+
+    .hero h1 {
+      font-size: clamp(46px, 7vw, 76px);
+      margin: 22px 0;
+    }
+
+    .hero h1 span {
+      color: var(--gold);
+    }
+
+    .hero p {
+      max-width: 600px;
+      margin: 0 auto 32px;
+      color: #d0d5da;
+      font-size: 17px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 13px 25px;
+      border-radius: 4px;
+      font-weight: 700;
+      transition: 0.25s;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .btn-gold:hover {
+      background: #ead09f;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      margin-left: 10px;
+    }
+
+    section {
+      padding: 85px 0;
+      scroll-margin-top: 75px;
+    }
+
+    .section-heading {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(32px, 5vw, 44px);
+      margin: 12px 0;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+    }
+
+    .library {
+      background: #131f2b;
+    }
+
+    .search-box {
+      max-width: 520px;
+      margin: 0 auto 25px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 15px 18px;
+      background: #202e3b;
+      border: 1px solid #43515d;
+      border-radius: 5px;
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--gold);
+    }
+
+    .categories {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 35px;
+    }
+
+    .category-btn {
+      padding: 9px 18px;
+      background: transparent;
+      border: 1px solid #53606b;
+      color: var(--cream);
+      border-radius: 30px;
+      cursor: pointer;
+    }
+
+    .category-btn.active,
+    .category-btn:hover {
+      background: var(--gold);
+      color: var(--navy);
+      border-color: var(--gold);
+    }
+
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .book-card {
+      background: var(--navy-light);
+      border: 1px solid #34414d;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: 0.25s;
+    }
+
+    .book-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--gold);
+    }
+
+    .book-cover {
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(145deg, #283e4c, #111b25);
+      padding: 20px;
+    }
+
+    .book-cover span {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold);
+      font-size: 24px;
+      letter-spacing: 2px;
+    }
+
+    .book-info {
+      padding: 22px;
+    }
+
+    .book-info h3 {
+      font-size: 21px;
+      margin-bottom: 8px;
+    }
+
+    .book-info p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .coming {
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .empty-message {
+      text-align: center;
+      padding: 35px;
+      color: var(--muted);
+      display: none;
+    }
+
+    .documents {
+      background: var(--navy);
+    }
+
+    .document-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .document-card {
+      padding: 30px;
+      border: 1px solid #394652;
+      background: var(--navy-light);
+      border-radius: 7px;
+    }
+
+    .document-icon {
+      font-size: 32px;
+      margin-bottom: 15px;
+    }
+
+    .document-card h3 {
+      color: var(--gold);
+      margin-bottom: 8px;
+      font-size: 22px;
+    }
+
+    .document-card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .about {
+      background: #192633;
+      text-align: center;
+    }
+
+    .about-content {
+      max-width: 720px;
+      margin: auto;
+    }
+
+    .about h2 {
+      font-size: 42px;
+      margin: 15px 0;
+    }
+
+    .about p {
+      color: #c1c9d0;
+      margin-top: 15px;
+    }
+
+    .contact {
+      text-align: center;
+      background: var(--navy);
+    }
+
+    .contact h2 {
+      font-size: 38px;
+      margin: 12px 0;
+    }
+
+    .contact p {
+      color: var(--muted);
+      margin-bottom: 25px;
+    }
+
+    footer {
+      padding: 28px 0;
+      text-align: center;
+      background: #0b121a;
+      border-top: 1px solid #34414d;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    footer span {
+      color: var(--gold);
+    }
+
+    @media (max-width: 760px) {
+      .menu-btn {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 76px;
+        left: 0;
+        width: 100%;
+        padding: 25px;
+        background: var(--navy-light);
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .nav-links.show {
+        display: flex;
+      }
+
+      .book-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero {
+        min-height: 520px;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .book-grid,
+      .document-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        font-size: 43px;
+      }
+
+      .btn-outline {
+        margin: 12px 0 0;
+      }
+
+      section {
+        padding: 65px 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container">
+      <nav>
+        <a href="#" class="logo">HOLY ECHO.</a>
+
+        <button class="menu-btn" onclick="toggleMenu()" aria-label="Open menu">☰</button>
+
+        <div class="nav-links" id="navLinks">
+          <a href="#home" onclick="closeMenu()">Home</a>
+          <a href="#books" onclick="closeMenu()">E-Bookshelf</a>
+          <a href="#documents" onclick="closeMenu()">Documents</a>
+          <a href="#about" onclick="closeMenu()">About</a>
+          <a href="#contact" onclick="closeMenu()">Contact</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="hero-content">
+          <div class="eyebrow">Faith • Knowledge • Truth</div>
+
+          <h1>Discover. Learn. <span>Grow.</span></h1>
+
+          <p>
+            Explore a collection of Christian books and biblical
+            resources, freely available to help you grow in faith
+            and deepen your understanding of God's Word.
+          </p>
+
+          <a href="#books" class="btn btn-gold">Explore Bookshelf</a>
+          <a href="#documents" class="btn btn-outline">View Documents</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="library" id="books">
+      <div class="container">
+
+        <div class="section-heading">
+          <div class="eyebrow">Explore Our Collection</div>
+          <h2>The E-Bookshelf</h2>
+          <p>Discover books to inspire your faith and understanding.</p>
+        </div>
+
+        <div class="search-box">
+          <input
+            type="search"
+            id="bookSearch"
+            placeholder="Search books..."
+            aria-label="Search books"
+          >
+        </div>
+
+        <div class="categories">
+          <button class="category-btn active" onclick="filterBooks('all', this)">All Books</button>
+          <button class="category-btn" onclick="filterBooks('faith', this)">Faith</button>
+          <button class="category-btn" onclick="filterBooks('bible', this)">Bible Study</button>
+          <button class="category-btn" onclick="filterBooks('growth', this)">Spiritual Growth</button>
+        </div>
+
+        <div class="book-grid" id="bookGrid">
+
+          <article class="book-card" data-category="faith">
+            <div class="book-cover">
+              <span>HOLY<br>ECHO</span>
+            </div>
+            <div class="book-info">
+              <h3>New Books Coming Soon</h3>
+              <p>Our collection of Christian books is being prepared.</p>
+              <span class="coming">COMING SOON</span>
+            </div>
+          </article>
+
+          <article class="book-card" data-category="bible">
+            <div class="book-cover">
+              <span>THE WORD<br>OF GOD</span>
+            </div>
+            <div class="book-info">
+              <h3>Biblical Resources</h3>
+              <p>Explore resources to deepen your understanding of Scripture.</p>
+              <span class="coming">COMING SOON</span>
+            </div>
+          </article>
+
+          <article class="book-card" data-category="growth">
+            <div class="book-cover">
+              <span>GROW<br>IN FAITH</span>
+            </div>
+            <div class="book-info">
+              <h3>Spiritual Growth</h3>
+              <p>Resources to encourage your Christian journey.</p>
+              <span class="coming">COMING SOON</span>
+            </div>
+          </article>
+
+        </div>
+
+        <div class="empty-message" id="emptyMessage">
+          No matching books found.
+        </div>
+
+      </div>
+    </section>
+
+    <section class="documents" id="documents">
+      <div class="container">
+
+        <div class="section-heading">
+          <div class="eyebrow">Learn & Discover</div>
+          <h2>Documents & Resources</h2>
+          <p>Explore free biblical study materials and documents.</p>
+        </div>
+
+        <div class="document-grid">
+
+          <div class="document-card">
+            <div class="document-icon">📖</div>
+            <h3>Bible Study Materials</h3>
+            <p>Study resources to help you understand the Bible better.</p>
+          </div>
+
+          <div class="document-card">
+            <div class="document-icon">📄</div>
+            <h3>Christian Documents</h3>
+            <p>Read and explore useful Christian learning materials.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <div class="container">
+        <div class="about-content">
+          <div class="eyebrow">Our Purpose</div>
+          <h2>About Holy Echo</h2>
+          <p>
+            Holy Echo is a platform dedicated to sharing Christian
+            books and biblical resources freely. Our aim is to make
+            valuable knowledge accessible and encourage people to
+            learn, grow and strengthen their faith.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="container">
+        <div class="eyebrow">Stay Connected</div>
+        <h2>Let's Connect</h2>
+        <p>Follow Holy Echo and stay connected with our latest resources.</p>
+        <a href="https://www.instagram.com/" target="_blank"
+           rel="noopener noreferrer" class="btn btn-gold">
+          Visit Instagram
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© <span id="year"></span> <span>Holy Echo</span>. All Rights Reserved.</p>
+      <p>Sharing knowledge. Growing in faith.</p>
+    </div>
+  </footer>
+
+  <script>
+    let selectedCategory = 'all';
+
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('show');
+    }
+
+    function closeMenu() {
+      document.getElementById('navLinks').classList.remove('show');
+    }
+
+    function filterBooks(category, button) {
+      selectedCategory = category;
+
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+
+      button.classList.add('active');
+      searchBooks();
+    }
+
+    function searchBooks() {
+      const search = document.getElementById('bookSearch')
+        .value.toLowerCase();
+
+      const cards = document.querySelectorAll('.book-card');
+      let visible = 0;
+
+      cards.forEach(card => {
+        const category = card.dataset.category;
+        const matchesCategory =
+          selectedCategory === 'all' || category === selectedCategory;
+
+        const matchesSearch =
+          card.innerText.toLowerCase().includes(search);
+
+        const show = matchesCategory && matchesSearch;
+
+        card.style.display = show ? '' : 'none';
+
+        if (show) visible++;
+      });
+
+      document.getElementById('emptyMessage').style.display =
+        visible === 0 ? 'block' : 'none';
+    }
+
+    document.getElementById('bookSearch')
+      .addEventListener('input', searchBooks);
+
+    document.getElementById('year').textContent =
+      new Date().getFullYear();
+  </script>
+
+</body>
+</html>
