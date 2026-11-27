@@ -494,38 +494,9 @@
 
         <div class="book-grid" id="bookGrid">
 
-          <article class="book-card" data-category="faith">
-            <div class="book-cover">
-              <span>HOLY<br>ECHO</span>
-            </div>
-            <div class="book-info">
-              <h3>New Books Coming Soon</h3>
-              <p>Our collection of Christian books is being prepared.</p>
-              <span class="coming">COMING SOON</span>
-            </div>
-          </article>
-
-          <article class="book-card" data-category="bible">
-            <div class="book-cover">
-              <span>THE WORD<br>OF GOD</span>
-            </div>
-            <div class="book-info">
-              <h3>Biblical Resources</h3>
-              <p>Explore resources to deepen your understanding of Scripture.</p>
-              <span class="coming">COMING SOON</span>
-            </div>
-          </article>
-
-          <article class="book-card" data-category="growth">
-            <div class="book-cover">
-              <span>GROW<br>IN FAITH</span>
-            </div>
-            <div class="book-info">
-              <h3>Spiritual Growth</h3>
-              <p>Resources to encourage your Christian journey.</p>
-              <span class="coming">COMING SOON</span>
-            </div>
-          </article>
+          <p style="text-align:center; color:#aab3bd;">
+            Loading books...
+          </p>
 
         </div>
 
@@ -597,7 +568,7 @@
       <p>Sharing knowledge. Growing in faith.</p>
     </div>
   </footer>
-
+  
   <script>
     let selectedCategory = 'all';
 
@@ -621,9 +592,7 @@
     }
 
     function searchBooks() {
-      const search = document.getElementById('bookSearch')
-        .value.toLowerCase();
-
+      const search = document.getElementById('bookSearch').value.toLowerCase();
       const cards = document.querySelectorAll('.book-card');
       let visible = 0;
 
@@ -631,19 +600,98 @@
         const category = card.dataset.category;
         const matchesCategory =
           selectedCategory === 'all' || category === selectedCategory;
-
         const matchesSearch =
           card.innerText.toLowerCase().includes(search);
 
         const show = matchesCategory && matchesSearch;
-
         card.style.display = show ? '' : 'none';
 
         if (show) visible++;
       });
 
-      document.getElementById('emptyMessage').style.display =
-        visible === 0 ? 'block' : 'none';
+      const emptyMessage = document.getElementById('emptyMessage');
+      emptyMessage.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    async function loadBooks() {
+      const bookGrid = document.getElementById('bookGrid');
+
+      const query = encodeURIComponent(
+        '*[_type == "book" && defined(pdf.asset)] | order(_createdAt desc) { _id, title, author, description, category, "coverUrl": cover.asset->url, "pdfUrl": pdf.asset->url }'
+      );
+
+      const url =
+        'https://ofmwx3zy.api.sanity.io/v2025-01-01/data/query/production?query=' +
+        query;
+
+      try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error('Could not connect to the book library.');
+        }
+
+        const data = await response.json();
+        bookGrid.innerHTML = '';
+
+        if (data.result.length === 0) {
+          bookGrid.textContent = 'No books have been published yet.';
+          return;
+        }
+
+        data.result.forEach(book => {
+          const card = document.createElement('article');
+          card.className = 'book-card';
+          card.dataset.category = book.category || 'other';
+
+          const cover = document.createElement('div');
+          cover.className = 'book-cover';
+
+          if (book.coverUrl) {
+            const img = document.createElement('img');
+            img.src = book.coverUrl;
+            img.alt = 'Cover of ' + book.title;
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'cover';
+            cover.appendChild(img);
+          } else {
+            const fallback = document.createElement('span');
+            fallback.textContent = 'HOLY ECHO';
+            cover.appendChild(fallback);
+          }
+
+          const info = document.createElement('div');
+          info.className = 'book-info';
+
+          const title = document.createElement('h3');
+          title.textContent = book.title || 'Untitled';
+
+          const author = document.createElement('p');
+          author.textContent = book.author || book.description || '';
+
+          const readLink = document.createElement('a');
+          readLink.href = book.pdfUrl;
+          readLink.target = '_blank';
+          readLink.rel = 'noopener noreferrer';
+          readLink.textContent = 'Read Book';
+          readLink.className = 'coming';
+
+          info.appendChild(title);
+          info.appendChild(author);
+          info.appendChild(readLink);
+          card.appendChild(cover);
+          card.appendChild(info);
+          bookGrid.appendChild(card);
+        });
+
+        searchBooks();
+
+      } catch (error) {
+        bookGrid.textContent =
+          'Unable to load books right now. Please try again later.';
+        console.error(error);
+      }
     }
 
     document.getElementById('bookSearch')
@@ -651,7 +699,10 @@
 
     document.getElementById('year').textContent =
       new Date().getFullYear();
+
+    loadBooks();
   </script>
 
+  
 </body>
 </html>
